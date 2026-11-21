@@ -11,17 +11,45 @@ function App() {
   const [amount, setAmount] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
+  const [token, setToken] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
-    fetch('http://localhost:3000/expenses')
+    if (!token) return;
+    fetch('http://localhost:3000/expenses', {
+      headers: { Authorization: 'Bearer ' + token },
+    })
     .then((res) => res.json())
     .then((data) => setExpenses(data));
-  }, [])
+  }, [token])
+
+  function handleLogin() {
+    setError('');
+    fetch('http://localhost:3000/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+    .then((res) => {
+      if (!res.ok) {
+        return res.json().then((data) => {
+          throw new Error(data.error);
+        });
+      }
+      return res.json();
+    })
+    .then((data) => {
+      setToken(data.token);
+    })
+    .catch((err) => setError(err.message));
+  }
+
 function handleAdd() {
  setError('');
   fetch('http://localhost:3000/expenses', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json'},
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ title, amount: Number(amount) }),
   })
   .then((res) => {
@@ -41,7 +69,7 @@ function handleAdd() {
 }
 
 function handleDelete(id) {
-  fetch('http://localhost:3000/expenses/' + id, { method: 'DELETE'})
+  fetch('http://localhost:3000/expenses/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
   .then(() => setExpenses(expenses.filter((e) => e.id !== id)))
   .catch((err) => alert('Failed' + err.message));
 }
@@ -56,7 +84,7 @@ function handleSave() {
 setError(''); 
   fetch('http://localhost:3000/expenses/ ' + editingId, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ title, amount: Number(amount)}),
   })
    .then((res) => {
@@ -74,6 +102,17 @@ setError('');
     setAmount('');
   })
   .catch((err) => setError(err.message));
+}
+if (!token) {
+  return (
+    <section id="center">
+      <h1>Log in</h1>
+      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
+      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
+      <button onClick={handleLogin}>Log in</button>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+    </section>
+  );
 }
 
   return (
