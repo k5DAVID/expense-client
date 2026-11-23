@@ -1,5 +1,6 @@
 import { useState,useEffect } from 'react'
 import './App.css'
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function ExpenseItem(props) {
   return <p>{props.title}: {props.amount} <button onClick={props.onEdit}>Edit</button><button onClick={props.onDelete}>Delete</button></p>
@@ -17,16 +18,22 @@ function App() {
 
   useEffect(() => {
     if (!token) return;
-    fetch('http://localhost:3000/expenses', {
+    fetch(API + '/expenses', {
       headers: { Authorization: 'Bearer ' + token },
     })
-    .then((res) => res.json())
+    .then((res) => {
+      if (res.status === 401) {
+        setToken('');
+        return [];
+      }
+      return res.json();
+    })
     .then((data) => setExpenses(data));
   }, [token])
 
   function handleLogin() {
     setError('');
-    fetch('http://localhost:3000/login', {
+    fetch(API + '/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -47,7 +54,7 @@ function App() {
 
 function handleAdd() {
  setError('');
-  fetch('http://localhost:3000/expenses', {
+  fetch(API + '/expenses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ title, amount: Number(amount) }),
@@ -69,7 +76,7 @@ function handleAdd() {
 }
 
 function handleDelete(id) {
-  fetch('http://localhost:3000/expenses/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
+  fetch(API + '/expenses/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
   .then(() => setExpenses(expenses.filter((e) => e.id !== id)))
   .catch((err) => alert('Failed' + err.message));
 }
@@ -82,7 +89,7 @@ function handleEdit(expense) {
 
 function handleSave() {
 setError(''); 
-  fetch('http://localhost:3000/expenses/ ' + editingId, {
+  fetch(API + '/expenses/ ' + editingId, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ title, amount: Number(amount)}),
