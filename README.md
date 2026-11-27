@@ -1,17 +1,24 @@
 # Expense Tracker Client
 
-A React front end for the Expense Tracker API. Add, edit and delete expenses from one page.
+A React app for tracking personal expenses. Each person has their own account and only sees their own expenses.
 
-## Tech
-- React with Vite
-- fetch for API calls
+**Live app:** https://expense-client-umber.vercel.app
 
-## Setup
-1. Start the API first (see the express-practice README), running on `http://localhost:3000`
-2. Run `npm install`
-3. Run `npm run dev`
-4. Open `http://localhost:5173`
+**Server:** https://express-practice-jrje.onrender.com (a free host that sleeps when idle, so the first request can take up to a minute)
 
 ## Features
-- List, add, edit and delete expenses
-- Server error messages shown on the page 
+
+- Sign up with a strong password (at least 8 characters, with a capital letter and a number), then log in
+- Add, edit and delete expenses
+- Server errors show in red under the form
+- If your login has expired, the app returns to the login page when the list loads
+
+## Run it locally
+
+1. Run `npm install`.
+2. Optional: create a `.env` file with `VITE_API_URL` set to the server address. Without it, the app uses `http://localhost:3000`.
+3. Run `npm run dev` and open `http://localhost:5173`.
+
+## Built with
+
+React and Vite, hosted on Vercel. The server code is in a separate repository, express-practice.
