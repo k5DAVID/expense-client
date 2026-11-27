@@ -52,6 +52,25 @@ function App() {
     .catch((err) => setError(err.message));
   }
 
+  function handleSignup() {
+    setError('');
+    fetch(API + '/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+    .then((res) => {
+      if (!res.ok) {
+        return res.json().then((data) => {
+          throw new Error(data.error);
+        });
+      }
+      return res.json();
+    })
+    .then(() => handleLogin())
+    .catch((err) => setError(err.message));
+  }
+
 function handleAdd() {
  setError('');
   fetch(API + '/expenses', {
@@ -113,10 +132,12 @@ setError('');
 if (!token) {
   return (
     <section id="center">
-      <h1>Log in</h1>
+      <h1>EXPENSE TRACKER</h1>
       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
-      <button onClick={handleLogin}>Log in</button>
+      <h1><button onClick={handleLogin}>Log in</button></h1>
+      <button onClick={handleSignup}>Sign up</button>
+      <p>Password: at least 8 characters, with a capital letter and a number.</p>
       {error && <p style={{ color: 'red' }}>{error}</p>}
     </section>
   );
