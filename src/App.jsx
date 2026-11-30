@@ -12,7 +12,7 @@ function App() {
   const [amount, setAmount] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
-  const [token, setToken] = useState('');
+  const [token, setToken] = useState(localStorage.getItem('token') || '');;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -24,6 +24,7 @@ function App() {
     .then((res) => {
       if (res.status === 401) {
         setToken('');
+        localStorage.removeItem('token');
         return [];
       }
       return res.json();
@@ -48,6 +49,7 @@ function App() {
     })
     .then((data) => {
       setToken(data.token);
+      localStorage.setItem('token', data.token);
     })
     .catch((err) => setError(err.message));
   }
@@ -129,6 +131,13 @@ setError('');
   })
   .catch((err) => setError(err.message));
 }
+
+function handleLogout() {
+  localStorage.removeItem('token');
+  setToken('');
+  setExpenses([]);
+}
+
 if (!token) {
   return (
     <section id="center">
@@ -147,6 +156,7 @@ if (!token) {
   
       <section id="center">
           <h1> My Expenses</h1>
+          <button onClick={handleLogout}>Log out</button>
           <input value={title} onChange={ (e) => setTitle(e.target.value)} placeholder='Title' />
           <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder='Amount' />
           <button onClick={editingId === null ? handleAdd : handleSave}>{editingId === null ? 'Add' : 'Save'}</button>
