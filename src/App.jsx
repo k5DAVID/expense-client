@@ -1,10 +1,8 @@
 import { useState,useEffect } from 'react'
 import './App.css'
+import ExpenseItem from './components/ExpenseItem';
+import LoginForm from './components/LoginForm';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
-function ExpenseItem(props) {
-  return <p>{props.title}: {props.amount} <button onClick={props.onEdit}>Edit</button><button onClick={props.onDelete}>Delete</button></p>
-}
 
 function App() {
   const [expenses, setExpenses] = useState([]);
@@ -140,15 +138,15 @@ function handleLogout() {
 
 if (!token) {
   return (
-    <section id="center">
-      <h1>EXPENSE TRACKER</h1>
-      <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
-      <h1><button onClick={handleLogin}>Log in</button></h1>
-      <button onClick={handleSignup}>Sign up</button>
-      <p>Password: at least 8 characters, with a capital letter and a number.</p>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-    </section>
+    <LoginForm
+    email={email}
+    setEmail={setEmail}
+    password={password}
+    setPassword={setPassword}
+    handleLogin={handleLogin}
+    handleSignup={handleSignup}
+    error={error}
+    />
   );
 }
 
