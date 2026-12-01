@@ -2,6 +2,7 @@ import { useState,useEffect } from 'react'
 import './App.css'
 import ExpenseItem from './components/ExpenseItem';
 import LoginForm from './components/LoginForm';
+import ExpenseForm from './components/ExpenseForm';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function App() {
@@ -155,9 +156,15 @@ if (!token) {
       <section id="center">
           <h1> My Expenses</h1>
           <button onClick={handleLogout}>Log out</button>
-          <input value={title} onChange={ (e) => setTitle(e.target.value)} placeholder='Title' />
-          <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder='Amount' />
-          <button onClick={editingId === null ? handleAdd : handleSave}>{editingId === null ? 'Add' : 'Save'}</button>
+          <ExpenseForm
+          titlr={title}
+          setTitle={setTitle}
+          amount={amount}
+          setAmount={setAmount}
+          editingId={editingId}
+          handleAdd={handleAdd}
+          handleSave={handleSave}
+          />
          {error && <p style={{ color: 'red'}}>{error}</p>}
          {expenses.map((e) => (
           <ExpenseItem key={e.id} title={e.title} amount={e.amount} onDelete={() => handleDelete(e.id)} onEdit={() => handleEdit(e)} />
