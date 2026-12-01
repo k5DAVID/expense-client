@@ -3,6 +3,7 @@ import './App.css'
 import LoginForm from './components/LoginForm';
 import ExpenseForm from './components/ExpenseForm';
 import ExpenseList from './components/ExpenseList';
+import { useAuth} from './AuthContext'
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function App() {
@@ -11,7 +12,7 @@ function App() {
   const [amount, setAmount] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
-  const [token, setToken] = useState(localStorage.getItem('token') || '');;
+  const { token, saveToken, clearToken } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -22,14 +23,13 @@ function App() {
     })
     .then((res) => {
       if (res.status === 401) {
-        setToken('');
-        localStorage.removeItem('token');
+        clearToken();
         return [];
       }
       return res.json();
     })
     .then((data) => setExpenses(data));
-  }, [token])
+  }, [token, clearToken])
 
   function handleLogin() {
     setError('');
@@ -47,8 +47,7 @@ function App() {
       return res.json();
     })
     .then((data) => {
-      setToken(data.token);
-      localStorage.setItem('token', data.token);
+     saveToken(data.token);
     })
     .catch((err) => setError(err.message));
   }
@@ -132,8 +131,7 @@ setError('');
 }
 
 function handleLogout() {
-  localStorage.removeItem('token');
-  setToken('');
+ clearToken();
   setExpenses([]);
 }
 
