@@ -1,8 +1,8 @@
 import { useState,useEffect } from 'react'
 import './App.css'
-import ExpenseItem from './components/ExpenseItem';
 import LoginForm from './components/LoginForm';
 import ExpenseForm from './components/ExpenseForm';
+import ExpenseList from './components/ExpenseList';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function App() {
@@ -166,9 +166,11 @@ if (!token) {
           handleSave={handleSave}
           />
          {error && <p style={{ color: 'red'}}>{error}</p>}
-         {expenses.map((e) => (
-          <ExpenseItem key={e.id} title={e.title} amount={e.amount} onDelete={() => handleDelete(e.id)} onEdit={() => handleEdit(e)} />
-         ))}
+        <ExpenseList
+        expenses={expenses}
+        handleDelete={handleDelete}
+        handleEdit={handleEdit}
+        /> 
       </section>
   )
 }
