@@ -15,9 +15,12 @@ function App() {
   const { token, saveToken, clearToken } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!token) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
     fetch(API + '/expenses', {
       headers: { Authorization: 'Bearer ' + token },
     })
@@ -28,11 +31,13 @@ function App() {
       }
       return res.json();
     })
-    .then((data) => setExpenses(data));
+    .then((data) => setExpenses(data))
+    .finally(() => setLoading(false));
   }, [token, clearToken])
 
   function handleLogin() {
     setError('');
+    setLoading(true);
     fetch(API + '/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -49,7 +54,8 @@ function App() {
     .then((data) => {
      saveToken(data.token);
     })
-    .catch((err) => setError(err.message));
+    .catch((err) => setError(err.message))
+    .finally(() => setLoading(false));
   }
 
   function handleSignup() {
@@ -145,6 +151,7 @@ if (!token) {
     handleLogin={handleLogin}
     handleSignup={handleSignup}
     error={error}
+    loading={loading}
     />
   );
 }
@@ -164,6 +171,7 @@ if (!token) {
           handleSave={handleSave}
           />
          {error && <p style={{ color: 'red'}}>{error}</p>}
+         {loading && <p>Loading your expenses... If the server was asleep,this can take up to a minute.</p>}
         <ExpenseList
         expenses={expenses}
         handleDelete={handleDelete}
